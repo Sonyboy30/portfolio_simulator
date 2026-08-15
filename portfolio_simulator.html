@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Simulator</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--cardh:#22262f;--text:#e8e8e8;--dim:#8b92a8;--border:#2a2e3a;--accent:#4f8cff;--green:#34d399;--red:#f87171;--yellow:#fbbf24}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px;line-height:1.5}
+.container{max-width:1100px;margin:0 auto}
+h1{font-size:26px;font-weight:600;margin-bottom:4px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:14px}
+
+.stock-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px}
+.stock-row:hover{background:var(--cardh)}
+.sicon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
+.sicon.a{background:#007AFF}.sicon.n{background:#76B900}.sicon.s{background:#FF9500}.sicon.t{background:#E82127}
+.sinfo{flex:1}.sname{font-weight:600;font-size:13px}.sdesc{font-size:11px;color:var(--dim)}
+.sprice{text-align:right}.sprice .c{font-weight:600;font-size:14px}.sprice .ch{font-size:11px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+.slider-g{margin-bottom:14px}
+.sl{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px}
+.sl .nm{font-weight:500}.sl .pc{font-family:monospace;font-size:14px;color:var(--accent);font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;background:var(--border);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--card);box-shadow:0 2px 6px rgba(79,140,255,0.4)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--card)}
+
+.tbar{height:6px;border-radius:3px;background:var(--border);overflow:hidden;display:flex;margin-top:3px}
+.tbar>div{height:100%;transition:width .2s}
+.ba{background:#007AFF}.bn{background:#76B900}.bs{background:#FF9500}.bt{background:#E82127}
+
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pbtn{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:12px;cursor:pointer;transition:all .15s}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.rbox{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.rbox .rl{font-size:11px;color:var(--dim);margin-bottom:3px}
+.rbox .rv{font-size:24px;font-weight:600}
+.rbox .rs{font-size:11px;color:var(--dim);margin-top:2px}
+
+canvas{width:100%;height:280px;border-radius:8px;background:var(--bg);border:1px solid var(--border)}
+.leg{display:flex;gap:14px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.legi{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim)}
+.legd{width:8px;height:8px;border-radius:50%}
+
+.risk{margin-top:14px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border)}
+.risk .rb{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--green)0%,var(--yellow)50%,var(--red)100%);position:relative;margin-top:6px}
+.risk .rm{position:absolute;top:-3px;width:3px;height:14px;background:#fff;border-radius:2px;transition:left .3s}
+.risk .rls{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:3px}
+
+.footer{margin-top:20px;text-align:center;font-size:11px;color:var(--dim)}
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="container">
+<h1>Portfolio Simulator</h1>
+<p class="sub">Adjust allocation & see how $100 grew from Aug 2024 to Aug 2026</p>
+<div class="grid">
+<div>
+<div class="card">
+<h2>Your Allocation</h2>
+<div class="slider-g"><div class="sl"><span class="nm">Apple (AAPL)</span><span class="pc" id="pa">25%</span></div><input type="range" id="sa" min="0" max="100" value="25"></div>
+<div class="slider-g"><div class="sl"><span class="nm">NVIDIA (NVDA)</span><span class="pc" id="pn">25%</span></div><input type="range" id="sn" min="0" max="100" value="25"></div>
+<div class="slider-g"><div class="sl"><span class="nm">S&P 500 (SPY)</span><span class="pc" id="ps">25%</span></div><input type="range" id="ss" min="0" max="100" value="25"></div>
+<div class="slider-g"><div class="sl"><span class="nm">Tesla (TSLA)</span><span class="pc" id="pt">25%</span></div><input type="range" id="st" min="0" max="100" value="25"></div>
+<div class="tbar" id="tb"><div class="ba" style="width:25%"></div><div class="bn" style="width:25%"></div><div class="bs" style="width:25%"></div><div class="bt" style="width:25%"></div></div>
+<div style="text-align:center;margin-top:4px;font-size:11px;color:var(--dim)">Total: <span id="tp" style="color:var(--text);font-weight:600">100%</span> <span id="tw" style="color:var(--red);margin-left:6px;display:none">Must equal 100%</span></div>
+<div class="pbtns">
+<button class="pbtn on" data-p="equal">Equal</button>
+<button class="pbtn" data-p="safe">Safe</button>
+<button class="pbtn" data-p="agg">Aggressive</button>
+<button class="pbtn" data-p="spy">All SPY</button>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Stocks</h2>
+<div class="stock-row"><div class="sicon a">AAPL</div><div class="sinfo"><div class="sname">Apple</div><div class="sdesc">Consumer Electronics</div></div><div class="sprice"><div class="c">$304.91</div><div class="ch pos">+41.3%</div></div></div>
+<div class="stock-row"><div class="sicon n">NVDA</div><div class="sinfo"><div class="sname">NVIDIA</div><div class="sdesc">Semiconductors / AI</div></div><div class="sprice"><div class="c">$217.50</div><div class="ch pos">+99.8%</div></div></div>
+<div class="stock-row"><div class="sicon s">SPY</div><div class="sinfo"><div class="sname">S&P 500 ETF</div><div class="sdesc">US Large-Cap Index</div></div><div class="sprice"><div class="c">$770.56</div><div class="ch pos">+47.9%</div></div></div>
+<div class="stock-row"><div class="sicon t">TSLA</div><div class="sinfo"><div class="sname">Tesla</div><div class="sdesc">Electric Vehicles</div></div><div class="sprice"><div class="c">$332.81</div><div class="ch pos">+68.5%</div></div></div>
+</div>
+</div>
+<div>
+<div class="card">
+<h2>Performance</h2>
+<div class="rgrid">
+<div class="rbox"><div class="rl">Final Value</div><div class="rv" id="fv" style="color:var(--green)">$176.37</div><div class="rs" id="fs">+$76.37 profit</div></div>
+<div class="rbox"><div class="rl">Annual Return</div><div class="rv" id="ar">33.1%</div><div class="rs">per year</div></div>
+<div class="rbox"><div class="rl">Sharpe Ratio</div><div class="rv" id="sr">0.97</div><div class="rs">risk-adjusted</div></div>
+<div class="rbox"><div class="rl">Max Drawdown</div><div class="rv" id="md" style="color:var(--red)">-33.4%</div><div class="rs">worst loss</div></div>
+</div>
+<canvas id="c" width="680" height="280"></canvas>
+<div class="leg">
+<div class="legi"><div class="legd" style="background:#007AFF"></div>AAPL</div>
+<div class="legi"><div class="legd" style="background:#76B900"></div>NVDA</div>
+<div class="legi"><div class="legd" style="background:#FF9500"></div>SPY</div>
+<div class="legi"><div class="legd" style="background:#E82127"></div>TSLA</div>
+<div class="legi"><div class="legd" style="background:#fff"></div>Portfolio</div>
+</div>
+<div class="risk">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:500">Risk Level</span><span id="rt" style="font-size:12px;font-weight:600;color:var(--yellow)">Moderate</span></div>
+<div class="rb"><div class="rm" id="rm" style="left:50%"></div></div>
+<div class="rls"><span>Safe</span><span>Balanced</span><span>Risky</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer">Real market data: Aug 2024 – Aug 2026 | Finance Summer Project</div>
+</div>
+
+<script>
+// === DATA ===
+const DATES = ["Aug 2024", "Aug 2024", "Aug 2024", "Sep 2024", "Sep 2024", "Sep 2024", "Sep 2024", "Oct 2024", "Oct 2024", "Oct 2024", "Oct 2024", "Oct 2024", "Nov 2024", "Nov 2024", "Nov 2024", "Nov 2024", "Dec 2024", "Dec 2024", "Dec 2024", "Dec 2024", "Jan 2025", "Jan 2025", "Jan 2025", "Jan 2025", "Feb 2025", "Feb 2025", "Feb 2025", "Feb 2025", "Mar 2025", "Mar 2025", "Mar 2025", "Mar 2025", "Apr 2025", "Apr 2025", "Apr 2025", "Apr 2025", "May 2025", "May 2025", "May 2025", "May 2025", "Jun 2025", "Jun 2025", "Jun 2025", "Jun 2025", "Jul 2025", "Jul 2025", "Jul 2025", "Jul 2025", "Jul 2025", "Aug 2025", "Aug 2025", "Aug 2025", "Aug 2025", "Sep 2025", "Sep 2025", "Sep 2025", "Sep 2025", "Oct 2025", "Oct 2025", "Oct 2025", "Oct 2025", "Oct 2025", "Nov 2025", "Nov 2025", "Nov 2025", "Nov 2025", "Dec 2025", "Dec 2025", "Dec 2025", "Dec 2025", "Jan 2026", "Jan 2026", "Jan 2026", "Jan 2026", "Feb 2026", "Feb 2026", "Feb 2026", "Feb 2026", "Mar 2026", "Mar 2026", "Mar 2026", "Mar 2026", "Apr 2026", "Apr 2026", "Apr 2026", "Apr 2026", "May 2026", "May 2026", "May 2026", "May 2026", "Jun 2026", "Jun 2026", "Jun 2026", "Jun 2026", "Jun 2026", "Jul 2026", "Jul 2026", "Jul 2026", "Jul 2026", "Aug 2026"];
+const DATA = {AAPL:[100.0, 102.37, 103.06, 99.81, 100.63, 99.74, 102.3, 102.49, 103.74, 104.75, 104.29, 103.99, 100.66, 101.85, 103.61, 106.29, 109.96, 112.19, 113.01, 115.64, 110.85, 105.54, 101.27, 108.29, 105.18, 107.29, 111.34, 107.48, 106.59, 94.97, 96.97, 101.39, 92.03, 86.25, 89.22, 94.79, 93.01, 89.92, 95.81, 88.56, 91.48, 91.36, 89.99, 90.84, 94.25, 95.76, 95.31, 97.12, 94.81, 96.71, 105.94, 102.62, 104.65, 108.87, 104.44, 108.01, 116.63, 116.75, 115.34, 112.35, 117.86, 123.23, 122.49, 124.05, 121.01, 126.73, 126.7, 126.47, 124.38, 124.42, 119.24, 118.64, 112.55, 116.55, 125.66, 125.33, 118.54, 124.17, 118.41, 116.35, 113.25, 115.04, 116.42, 118.49, 122.93, 123.31, 127.44, 133.43, 136.7, 140.61, 139.47, 137.3, 134.97, 134.0, 131.75, 142.69, 149.12, 148.39, 153.99, 141.61],NVDA:[100.0, 109.57, 110.47, 91.45, 100.66, 97.62, 106.35, 102.34, 114.23, 116.87, 120.18, 119.99, 125.39, 125.95, 125.63, 116.54, 124.92, 118.27, 112.54, 117.99, 128.68, 113.47, 126.65, 106.53, 107.5, 112.93, 120.66, 103.47, 95.22, 99.54, 102.08, 95.97, 87.67, 92.64, 87.41, 95.61, 98.61, 100.46, 116.61, 113.07, 118.32, 122.84, 124.62, 127.39, 132.04, 140.29, 147.6, 147.09, 154.41, 154.53, 156.4, 151.07, 156.41, 147.85, 152.61, 151.8, 153.05, 162.7, 165.87, 156.6, 156.9, 174.76, 162.0, 160.95, 155.59, 152.46, 157.13, 150.76, 155.9, 162.13, 161.29, 160.06, 157.91, 164.97, 150.05, 163.71, 161.86, 159.26, 157.93, 157.77, 153.82, 147.51, 152.81, 162.49, 173.74, 179.41, 170.95, 185.38, 194.1, 185.49, 193.27, 179.94, 183.23, 172.52, 172.57, 176.04, 183.27, 182.89, 163.87, 189.07],SPY:[100.0, 103.07, 103.6, 101.64, 102.28, 103.57, 105.49, 105.27, 106.8, 107.76, 106.96, 107.33, 109.37, 110.51, 109.27, 110.82, 112.26, 111.83, 108.46, 110.48, 110.54, 108.1, 112.6, 111.74, 112.19, 112.03, 113.33, 108.63, 106.34, 102.39, 105.0, 105.61, 99.95, 97.7, 98.04, 102.55, 105.55, 105.1, 110.66, 107.85, 110.38, 111.68, 112.24, 113.34, 115.37, 116.57, 116.6, 118.46, 118.51, 118.19, 120.46, 119.19, 120.78, 121.25, 122.84, 123.7, 123.26, 125.35, 125.71, 123.74, 125.82, 127.33, 125.55, 125.88, 122.22, 128.0, 128.43, 127.7, 127.85, 129.22, 129.96, 130.33, 128.76, 130.64, 128.91, 129.99, 128.58, 129.49, 127.99, 125.12, 123.95, 121.52, 123.54, 127.99, 133.77, 134.49, 135.75, 138.95, 139.24, 140.46, 142.89, 139.25, 142.19, 138.54, 141.03, 140.77, 142.55, 141.15, 137.76, 145.38],TSLA:[100.0, 106.39, 100.66, 105.57, 109.77, 109.32, 123.67, 119.82, 115.98, 106.5, 102.8, 123.92, 138.83, 158.9, 164.57, 160.17, 177.78, 201.17, 209.87, 207.7, 197.78, 190.71, 199.74, 187.22, 181.96, 161.92, 170.52, 135.66, 126.76, 115.81, 113.68, 131.42, 128.61, 121.45, 116.14, 137.11, 138.19, 143.51, 168.4, 163.28, 164.89, 148.48, 158.37, 163.82, 144.69, 142.37, 154.78, 160.02, 153.51, 153.93, 163.3, 155.85, 168.21, 162.89, 177.46, 200.57, 203.72, 209.79, 209.57, 206.3, 216.03, 211.76, 214.56, 193.42, 190.17, 206.98, 218.93, 220.83, 231.54, 221.16, 208.32, 215.18, 207.59, 207.6, 195.36, 206.07, 198.1, 196.59, 195.14, 190.06, 182.99, 179.05, 173.5, 167.9, 192.76, 181.06, 188.05, 206.11, 203.17, 204.98, 200.11, 196.77, 197.83, 183.62, 202.38, 189.61, 189.8, 179.96, 143.54, 154.72]};
+const STATS = {"AAPL": {"mean_ret": 0.2155, "vol": 0.2875, "sharpe": 0.611, "max_dd": -33.4}, "NVDA": {"mean_ret": 0.4524, "vol": 0.4538, "sharpe": 0.909, "max_dd": -36.9}, "SPY": {"mean_ret": 0.2112, "vol": 0.167, "sharpe": 1.025, "max_dd": -18.8}, "TSLA": {"mean_ret": 0.4438, "vol": 0.6045, "sharpe": 0.668, "max_dd": -53.8}};
+const TICKERS = ['AAPL','NVDA','SPY','TSLA'];
+const COLORS = {AAPL:'#007AFF',NVDA:'#76B900',SPY:'#FF9500',TSLA:'#E82127'};
+const PRESETS = {equal:[25,25,25,25],safe:[15,10,60,15],agg:[10,40,10,40],spy:[0,0,100,0]};
+
+let weights = [25,25,25,25];
+
+function getW(){
+  return [
+    parseInt(document.getElementById('sa').value),
+    parseInt(document.getElementById('sn').value),
+    parseInt(document.getElementById('ss').value),
+    parseInt(document.getElementById('st').value)
+  ];
+}
+
+function setW(w){
+  document.getElementById('sa').value=w[0];
+  document.getElementById('sn').value=w[1];
+  document.getElementById('ss').value=w[2];
+  document.getElementById('st').value=w[3];
+  update();
+}
+
+function computePortfolio(){
+  const n = DATA.AAPL.length;
+  const port = new Array(n);
+  for(let i=0;i<n;i++){
+    port[i] = weights[0]/100*DATA.AAPL[i] + weights[1]/100*DATA.NVDA[i] + weights[2]/100*DATA.SPY[i] + weights[3]/100*DATA.TSLA[i];
+  }
+  return port;
+}
+
+function calcStats(port){
+  const final = port[port.length-1];
+  const totalRet = (final-100);
+  const annRet = (Math.pow(final/100, 252/500)-1)*100;
+  // Approximate vol and sharpe from weighted stock stats
+  let portVol = 0, portRet = 0;
+  for(let i=0;i<4;i++){
+    const s = STATS[TICKERS[i]];
+    const w = weights[i]/100;
+    portRet += w * s.mean_ret * 100;
+    portVol += w * w * s.vol * s.vol;
+  }
+  portVol = Math.sqrt(portVol)*100;
+  const sharpe = portVol > 0 ? ((portRet/100 - 4)/100) / (portVol/100) : 0;
+  // Approx max DD from weighted stock DDs
+  let maxDD = 0;
+  for(let i=0;i<4;i++) maxDD += (weights[i]/100) * STATS[TICKERS[i]].max_dd;
+  return {final,totalRet,annRet,sharpe,maxDD,portVol};
+}
+
+function drawChart(){
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const pad = {l:45,r:15,t:15,b:35};
+  ctx.clearRect(0,0,w,h);
+
+  // Find min/max
+  let minV=999,maxV=0;
+  for(const t of TICKERS){ for(const v of DATA[t]){ minV=Math.min(minV,v); maxV=Math.max(maxV,v); } }
+  const port = computePortfolio();
+  for(const v of port){ minV=Math.min(minV,v); maxV=Math.max(maxV,v); }
+  minV = Math.floor(minV/10)*10; maxV = Math.ceil(maxV/10)*10;
+  if(minV<50) minV=50;
+
+  const x = i => pad.l + i/(DATA.AAPL.length-1)*(w-pad.l-pad.r);
+  const y = v => pad.t + (maxV-v)/(maxV-minV)*(h-pad.t-pad.b);
+
+  // Grid
+  ctx.strokeStyle='#2a2e3a';ctx.lineWidth=1;
+  for(let v=minV;v<=maxV;v+=20){
+    ctx.beginPath();ctx.moveTo(pad.l,y(v));ctx.lineTo(w-pad.r,y(v));ctx.stroke();
+    ctx.fillStyle='var(--dim)';ctx.font='10px sans-serif';ctx.textAlign='right';
+    ctx.fillText(v,pad.l-6,y(v)+3);
+  }
+
+  // X labels
+  ctx.textAlign='center';ctx.fillStyle='var(--dim)';
+  const step = Math.ceil(DATES.length/6);
+  for(let i=0;i<DATES.length;i+=step){
+    ctx.fillText(DATES[i],x(i),h-10);
+  }
+
+  // Draw stocks (faint)
+  for(const t of TICKERS){
+    ctx.strokeStyle=COLORS[t];ctx.globalAlpha=0.25;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x(0),y(DATA[t][0]));
+    for(let i=1;i<DATA[t].length;i++) ctx.lineTo(x(i),y(DATA[t][i]));
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  // Draw portfolio (bold white)
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(x(0),y(port[0]));
+  for(let i=1;i<port.length;i++) ctx.lineTo(x(i),y(port[i]));
+  ctx.stroke();
+
+  // End dot
+  const lastX=x(port.length-1),lastY=y(port[port.length-1]);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(lastX,lastY,4,0,Math.PI*2);ctx.fill();
+}
+
+function update(){
+  weights = getW();
+  const total = weights.reduce((a,b)=>a+b,0);
+
+  // Update labels
+  document.getElementById('pa').textContent=weights[0]+'%';
+  document.getElementById('pn').textContent=weights[1]+'%';
+  document.getElementById('ps').textContent=weights[2]+'%';
+  document.getElementById('pt').textContent=weights[3]+'%';
+  document.getElementById('tp').textContent=total+'%';
+  document.getElementById('tw').style.display=total===100?'none':'inline';
+
+  // Update bar
+  document.querySelector('.ba').style.width=weights[0]+'%';
+  document.querySelector('.bn').style.width=weights[1]+'%';
+  document.querySelector('.bs').style.width=weights[2]+'%';
+  document.querySelector('.bt').style.width=weights[3]+'%';
+
+  // Compute & display stats
+  const port = computePortfolio();
+  const s = calcStats(port);
+
+  document.getElementById('fv').textContent='$'+s.final.toFixed(2);
+  document.getElementById('fs').textContent=(s.totalRet>=0?'+':'')+s.totalRet.toFixed(2)+' profit';
+  document.getElementById('fs').style.color=s.totalRet>=0?'var(--green)':'var(--red)';
+  document.getElementById('fv').style.color=s.totalRet>=0?'var(--green)':'var(--red)';
+  document.getElementById('ar').textContent=s.annRet.toFixed(1)+'%';
+  document.getElementById('sr').textContent=s.sharpe.toFixed(2);
+  document.getElementById('md').textContent=s.maxDD.toFixed(1)+'%';
+
+  // Risk meter
+  const riskPct = Math.min(100,Math.max(0,(s.portVol-10)/50*100));
+  document.getElementById('rm').style.left=riskPct+'%';
+  let riskText='Conservative',riskColor='var(--green)';
+  if(riskPct>35){riskText='Moderate';riskColor='var(--yellow)'}
+  if(riskPct>65){riskText='Aggressive';riskColor='var(--red)'}
+  document.getElementById('rt').textContent=riskText;
+  document.getElementById('rt').style.color=riskColor;
+
+  drawChart();
+}
+
+// Event listeners
+['sa','sn','ss','st'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{
+    document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
+    update();
+  });
+});
+
+document.querySelectorAll('.pbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    setW(PRESETS[btn.dataset.p]);
+  });
+});
+
+update();
+</script>
+</body>
+</html>
